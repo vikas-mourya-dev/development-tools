@@ -1,0 +1,75 @@
+export interface StatusCode {
+  code: number;
+  message: string;
+  description: string;
+  category: '1xx' | '2xx' | '3xx' | '4xx' | '5xx';
+}
+
+export const httpStatusCodes: StatusCode[] = [
+  // 1xx
+  { code: 100, message: 'Continue', description: 'The server has received the request headers and the client should proceed to send the request body.', category: '1xx' },
+  { code: 101, message: 'Switching Protocols', description: 'The requester has asked the server to switch protocols and the server has agreed to do so.', category: '1xx' },
+  { code: 102, message: 'Processing', description: 'The server has received and is processing the request, but no response is available yet.', category: '1xx' },
+  { code: 103, message: 'Early Hints', description: 'Used to return some response headers before final HTTP message.', category: '1xx' },
+  // 2xx
+  { code: 200, message: 'OK', description: 'The request has succeeded. The meaning of the success depends on the HTTP method used.', category: '2xx' },
+  { code: 201, message: 'Created', description: 'The request has succeeded and a new resource has been created as a result.', category: '2xx' },
+  { code: 202, message: 'Accepted', description: 'The request has been received but not yet acted upon. It is noncommittal.', category: '2xx' },
+  { code: 203, message: 'Non-Authoritative Information', description: 'The returned metadata is not exactly the same as is available from the origin server.', category: '2xx' },
+  { code: 204, message: 'No Content', description: 'There is no content to send for this request, but the headers may be useful.', category: '2xx' },
+  { code: 205, message: 'Reset Content', description: 'Tells the user agent to reset the document which sent this request.', category: '2xx' },
+  { code: 206, message: 'Partial Content', description: 'This response code is used when the Range header is sent from the client to request only part of a resource.', category: '2xx' },
+  { code: 207, message: 'Multi-Status', description: 'Conveys information about multiple resources, for situations where multiple status codes might be appropriate.', category: '2xx' },
+  { code: 208, message: 'Already Reported', description: 'Used inside a DAV response element to avoid repeatedly enumerating the internal members of multiple bindings to the same collection.', category: '2xx' },
+  { code: 226, message: 'IM Used', description: 'The server has fulfilled a GET request for the resource, and the response is a representation of the result of one or more instance-manipulations applied to the current instance.', category: '2xx' },
+  // 3xx
+  { code: 300, message: 'Multiple Choices', description: 'The request has more than one possible response. The user agent or user should choose one of them.', category: '3xx' },
+  { code: 301, message: 'Moved Permanently', description: 'The URL of the requested resource has been changed permanently. The new URL is given in the response.', category: '3xx' },
+  { code: 302, message: 'Found', description: 'The URI of requested resource has been changed temporarily. Further changes in the URI might be made in the future.', category: '3xx' },
+  { code: 303, message: 'See Other', description: 'The server sent this response to direct the client to get the requested resource at another URI with a GET request.', category: '3xx' },
+  { code: 304, message: 'Not Modified', description: 'This is used for caching purposes. It tells the client that the response has not been modified, so the client can continue to use the same cached version of the response.', category: '3xx' },
+  { code: 307, message: 'Temporary Redirect', description: 'The server sends this response to direct the client to get the requested resource at another URI with same method that was used in the prior request.', category: '3xx' },
+  { code: 308, message: 'Permanent Redirect', description: 'This means that the resource is now permanently located at another URI, specified by the Location: HTTP Response header.', category: '3xx' },
+  // 4xx
+  { code: 400, message: 'Bad Request', description: 'The server could not understand the request due to invalid syntax.', category: '4xx' },
+  { code: 401, message: 'Unauthorized', description: 'Although the HTTP standard specifies "unauthorized", semantically this response means "unauthenticated".', category: '4xx' },
+  { code: 402, message: 'Payment Required', description: 'This response code is reserved for future use. The initial aim was for it to be used for digital payment systems.', category: '4xx' },
+  { code: 403, message: 'Forbidden', description: 'The client does not have access rights to the content; that is, it is unauthorized, so the server is refusing to give the requested resource.', category: '4xx' },
+  { code: 404, message: 'Not Found', description: 'The server can not find the requested resource. In the browser, this means the URL is not recognized.', category: '4xx' },
+  { code: 405, message: 'Method Not Allowed', description: 'The request method is known by the server but is not supported by the target resource.', category: '4xx' },
+  { code: 406, message: 'Not Acceptable', description: 'The server cannot produce a response matching the list of acceptable values defined in the request headers.', category: '4xx' },
+  { code: 407, message: 'Proxy Authentication Required', description: 'This is similar to 401 but authentication is needed to be done by a proxy.', category: '4xx' },
+  { code: 408, message: 'Request Timeout', description: 'This response is sent on an idle connection by some servers, even without any previous request by the client.', category: '4xx' },
+  { code: 409, message: 'Conflict', description: 'This response is sent when a request conflicts with the current state of the server.', category: '4xx' },
+  { code: 410, message: 'Gone', description: 'This response is sent when the requested content has been permanently deleted from server, with no forwarding address.', category: '4xx' },
+  { code: 411, message: 'Length Required', description: 'Server rejected the request because the Content-Length header field is not defined and the server requires it.', category: '4xx' },
+  { code: 412, message: 'Precondition Failed', description: 'The client has indicated preconditions in its headers which the server does not meet.', category: '4xx' },
+  { code: 413, message: 'Content Too Large', description: 'Request entity is larger than limits defined by server.', category: '4xx' },
+  { code: 414, message: 'URI Too Long', description: 'The URI requested by the client is longer than the server is willing to interpret.', category: '4xx' },
+  { code: 415, message: 'Unsupported Media Type', description: 'The media format of the requested data is not supported by the server.', category: '4xx' },
+  { code: 416, message: 'Range Not Satisfiable', description: 'The range specified by the Range header field in the request cannot be fulfilled.', category: '4xx' },
+  { code: 417, message: 'Expectation Failed', description: 'The expectation indicated by the Expect request header field cannot be met by the server.', category: '4xx' },
+  { code: 418, message: "I'm a Teapot", description: "The server refuses the attempt to brew coffee with a teapot. This is a reference to Hyper Text Coffee Pot Control Protocol.", category: '4xx' },
+  { code: 421, message: 'Misdirected Request', description: 'The request was directed at a server that is not able to produce a response.', category: '4xx' },
+  { code: 422, message: 'Unprocessable Content', description: 'The request was well-formed but was unable to be followed due to semantic errors.', category: '4xx' },
+  { code: 423, message: 'Locked', description: 'The resource that is being accessed is locked.', category: '4xx' },
+  { code: 424, message: 'Failed Dependency', description: 'The request failed due to failure of a previous request.', category: '4xx' },
+  { code: 425, message: 'Too Early', description: 'Indicates that the server is unwilling to risk processing a request that might be replayed.', category: '4xx' },
+  { code: 426, message: 'Upgrade Required', description: 'The server refuses to perform the request using the current protocol but might be willing to do so after the client upgrades to a different protocol.', category: '4xx' },
+  { code: 428, message: 'Precondition Required', description: 'The origin server requires the request to be conditional.', category: '4xx' },
+  { code: 429, message: 'Too Many Requests', description: 'The user has sent too many requests in a given amount of time ("rate limiting").', category: '4xx' },
+  { code: 431, message: 'Request Header Fields Too Large', description: 'The server is unwilling to process the request because its header fields are too large.', category: '4xx' },
+  { code: 451, message: 'Unavailable For Legal Reasons', description: 'The user agent requested a resource that cannot legally be provided, such as a web page censored by a government.', category: '4xx' },
+  // 5xx
+  { code: 500, message: 'Internal Server Error', description: 'The server has encountered a situation it does not know how to handle.', category: '5xx' },
+  { code: 501, message: 'Not Implemented', description: 'The request method is not supported by the server and cannot be handled.', category: '5xx' },
+  { code: 502, message: 'Bad Gateway', description: 'This error response means that the server, while working as a gateway to get a response needed to handle the request, got an invalid response.', category: '5xx' },
+  { code: 503, message: 'Service Unavailable', description: 'The server is not ready to handle the request. Common causes are a server that is down for maintenance or that is overloaded.', category: '5xx' },
+  { code: 504, message: 'Gateway Timeout', description: 'This error response is given when the server is acting as a gateway and cannot get a response in time.', category: '5xx' },
+  { code: 505, message: 'HTTP Version Not Supported', description: 'The HTTP version used in the request is not supported by the server.', category: '5xx' },
+  { code: 506, message: 'Variant Also Negotiates', description: 'The server has an internal configuration error: the chosen variant resource is configured to engage in transparent content negotiation itself.', category: '5xx' },
+  { code: 507, message: 'Insufficient Storage', description: 'The method could not be performed on the resource because the server is unable to store the representation needed to successfully complete the request.', category: '5xx' },
+  { code: 508, message: 'Loop Detected', description: 'The server detected an infinite loop while processing the request.', category: '5xx' },
+  { code: 510, message: 'Not Extended', description: 'Further extensions to the request are required for the server to fulfill it.', category: '5xx' },
+  { code: 511, message: 'Network Authentication Required', description: 'Indicates that the client needs to authenticate to gain network access.', category: '5xx' },
+];
