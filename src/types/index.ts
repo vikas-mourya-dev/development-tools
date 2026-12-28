@@ -2,7 +2,8 @@ import type { LucideIcon } from 'lucide-react';
 
 export type ToolId =
   | 'qrcode' | 'barcode' | 'base64' | 'http-status' | 'uuid'
-  | 'regex' | 'hash' | 'password' | 'diff' | 'percentage';
+  | 'regex' | 'hash' | 'password' | 'diff' | 'percentage'
+  | 'text-counter' | 'ascii' | 'json' | 'timestamp';
 
 export interface Tool {
   id: ToolId;

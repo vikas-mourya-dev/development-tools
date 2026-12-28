@@ -1,4 +1,6 @@
-import { Barcode, Binary, Fingerprint, GitCompare, Globe, Hash, KeyRound, Percent, QrCode, Regex } from 'lucide-react';
+import {
+  Barcode, Binary, Braces, CaseSensitive, Clock, Fingerprint, GitCompare, Globe, Hash, KeyRound, Percent, QrCode, Regex, WholeWord,
+} from 'lucide-react';
 import { Tool, ToolId } from '../types';
 
 export const tools: Tool[] = [
@@ -94,6 +96,46 @@ export const tools: Tool[] = [
     category: 'Testing',
     path: '/diff',
     size: 'wide',
+  },
+  {
+    id: 'json',
+    name: 'JSON Formatter',
+    shortName: 'JSON',
+    description: 'Format, minify and check JSON, with errors located.',
+    keywords: 'validate validator beautify pretty print lint parse api',
+    icon: Braces,
+    category: 'Data',
+    path: '/json',
+  },
+  {
+    id: 'timestamp',
+    name: 'Timestamp Converter',
+    shortName: 'Timestamp',
+    description: 'Convert Unix timestamps to dates and back.',
+    keywords: 'epoch time utc iso 8601 milliseconds seconds now',
+    icon: Clock,
+    category: 'Data',
+    path: '/timestamp',
+  },
+  {
+    id: 'text-counter',
+    name: 'Text Counter',
+    shortName: 'Counter',
+    description: 'Count characters, words, lines and bytes as you type.',
+    keywords: 'character counter word counter letters length limit reading time sentences',
+    icon: WholeWord,
+    category: 'Text',
+    path: '/text-counter',
+  },
+  {
+    id: 'ascii',
+    name: 'ASCII Codes',
+    shortName: 'ASCII',
+    description: 'Find the code for any character, or look up a code.',
+    keywords: 'character code table unicode utf-8 hex octal binary html entity ord chr',
+    icon: CaseSensitive,
+    category: 'Reference',
+    path: '/ascii',
   },
   {
     id: 'percentage',

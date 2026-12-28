@@ -19,6 +19,10 @@ const loaders: Record<ToolId, LazyRouteFunction<RouteObject>> = {
   password: () => import('./tools/PasswordTool').then(m => ({ Component: m.PasswordTool })),
   diff: () => import('./tools/DiffTool').then(m => ({ Component: m.DiffTool })),
   percentage: () => import('./tools/PercentageTool').then(m => ({ Component: m.PercentageTool })),
+  'text-counter': () => import('./tools/TextCounterTool').then(m => ({ Component: m.TextCounterTool })),
+  ascii: () => import('./tools/AsciiTool').then(m => ({ Component: m.AsciiTool })),
+  json: () => import('./tools/JsonTool').then(m => ({ Component: m.JsonTool })),
+  timestamp: () => import('./tools/TimestampTool').then(m => ({ Component: m.TimestampTool })),
 };
 
 const router = createBrowserRouter([

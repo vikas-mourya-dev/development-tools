@@ -31,6 +31,7 @@ test('no combination of visible tools leaves a hole in the grid', () => {
 });
 
 test.each([['uid', 'uuid'], ['rgx', 'regex'], ['sha256', 'hash'], ['htp', 'http-status'], ['qr', 'qrcode'], ['pass', 'password'],
+  ['json', 'json'], ['epoch', 'timestamp'], ['word counter', 'text-counter'], ['character code', 'ascii'],
   ...['percent', 'discount', 'increase', 'decrease', '%'].map(query => [query, 'percentage'])])(
   'fuzzy search for "%s" puts %s first',
   (query, id) => expect(searchTools(tools, query)[0].tool.id).toBe(id),

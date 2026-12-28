@@ -273,10 +273,17 @@ select.control { appearance: none; padding-right: 2.5rem; cursor: pointer; }
 .match:empty { padding: 1px; }
 
 /* The switcher scrolls on narrow screens; fade its edges to show there is more. */
-@media (max-width: 1199px) {
+@media (max-width: 1239px) {
   .switcher {
     padding-inline: var(--space-4);
     -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--space-4), #000 calc(100% - var(--space-4)), transparent);
     mask-image: linear-gradient(to right, transparent, #000 var(--space-4), #000 calc(100% - var(--space-4)), transparent);
   }
+}
+
+/* On wide screens the names fit in one row once only the current tool keeps its icon. */
+@media (min-width: 1240px) {
+  .switcher { gap: 0; }
+  .switcher a { padding-inline: 0.625rem; }
+  .switcher a:not([aria-current='page']) svg { display: none; }
 }

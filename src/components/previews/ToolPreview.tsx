@@ -124,6 +124,16 @@ function PercentagePreview() {
   );
 }
 
+/** A muted input line above a result whose parts appear one after another. */
+function LinesPreview({ input, parts }: { input: string; parts: string[] }) {
+  return (
+    <div className="pv-mono">
+      <div className="text-muted">{input}</div>
+      <div className="pv-hash">{parts.map((part, i) => <span key={part} className="mr-2" style={delay(i)}>{part}</span>)}</div>
+    </div>
+  );
+}
+
 const previews: Record<ToolId, () => React.JSX.Element> = {
   qrcode: QrPreview,
   barcode: BarcodePreview,
@@ -135,6 +145,10 @@ const previews: Record<ToolId, () => React.JSX.Element> = {
   password: PasswordPreview,
   diff: DiffPreview,
   percentage: PercentagePreview,
+  json: () => <LinesPreview input={'{"ok":true,"id":7}'} parts={['{', '"ok": true,', '"id": 7', '}']} />,
+  timestamp: () => <LinesPreview input="1767225600" parts={['1 Jan', '2026,', '00:00', 'UTC']} />,
+  'text-counter': () => <LinesPreview input="Ship it on Friday" parts={['17 chars', '4 words']} />,
+  ascii: () => <LinesPreview input="A" parts={['65', '0x41', '01000001']} />,
 };
 
 export function ToolPreview({ id }: { id: ToolId }) {
