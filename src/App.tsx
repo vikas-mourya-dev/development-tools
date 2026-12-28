@@ -1,60 +1,38 @@
-import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
-import { Toaster } from 'react-hot-toast';
-import { Navbar } from './components/Navbar';
+import React from 'react';
+import { createBrowserRouter, LazyRouteFunction, RouteObject, RouterProvider } from 'react-router-dom';
+import { ErrorPage } from './components/ErrorPage';
+import { RootLayout } from './components/RootLayout';
+import { tools } from './data/tools';
 import { HomePage } from './tools/HomePage';
+import { ToolId } from './types';
 
-const QRCodeTool = lazy(() => import('./tools/QRCodeTool').then(m => ({ default: m.QRCodeTool })));
-const BarcodeTool = lazy(() => import('./tools/BarcodeTool').then(m => ({ default: m.BarcodeTool })));
-const Base64Tool = lazy(() => import('./tools/Base64Tool').then(m => ({ default: m.Base64Tool })));
-const HttpStatusTool = lazy(() => import('./tools/HttpStatusTool').then(m => ({ default: m.HttpStatusTool })));
-const UUIDTool = lazy(() => import('./tools/UUIDTool').then(m => ({ default: m.UUIDTool })));
-const RegexTool = lazy(() => import('./tools/RegexTool').then(m => ({ default: m.RegexTool })));
-const HashTool = lazy(() => import('./tools/HashTool').then(m => ({ default: m.HashTool })));
-const PasswordTool = lazy(() => import('./tools/PasswordTool').then(m => ({ default: m.PasswordTool })));
-const DiffTool = lazy(() => import('./tools/DiffTool').then(m => ({ default: m.DiffTool })));
+// The router waits for the chunk before it navigates, so page transitions
+// morph straight into the tool instead of into a spinner.
+const loaders: Record<ToolId, LazyRouteFunction<RouteObject>> = {
+  qrcode: () => import('./tools/QRCodeTool').then(m => ({ Component: m.QRCodeTool })),
+  barcode: () => import('./tools/BarcodeTool').then(m => ({ Component: m.BarcodeTool })),
+  base64: () => import('./tools/Base64Tool').then(m => ({ Component: m.Base64Tool })),
+  'http-status': () => import('./tools/HttpStatusTool').then(m => ({ Component: m.HttpStatusTool })),
+  uuid: () => import('./tools/UUIDTool').then(m => ({ Component: m.UUIDTool })),
+  regex: () => import('./tools/RegexTool').then(m => ({ Component: m.RegexTool })),
+  hash: () => import('./tools/HashTool').then(m => ({ Component: m.HashTool })),
+  password: () => import('./tools/PasswordTool').then(m => ({ Component: m.PasswordTool })),
+  diff: () => import('./tools/DiffTool').then(m => ({ Component: m.DiffTool })),
+  percentage: () => import('./tools/PercentageTool').then(m => ({ Component: m.PercentageTool })),
+};
 
-function LoadingSpinner() {
-  return (
-    <div className="flex items-center justify-center min-h-[400px]">
-      <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
-    </div>
-  );
-}
+const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    errorElement: <ErrorPage />,
+    HydrateFallback: () => <div className="nav-progress" />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      ...tools.map(({ id, path }) => ({ path, lazy: loaders[id] })),
+    ],
+  },
+]);
 
 export default function App() {
-  return (
-    <BrowserRouter>
-      <div className="min-h-screen">
-        <Navbar />
-        <Suspense fallback={<LoadingSpinner />}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/qrcode" element={<QRCodeTool />} />
-            <Route path="/barcode" element={<BarcodeTool />} />
-            <Route path="/base64" element={<Base64Tool />} />
-            <Route path="/http-status" element={<HttpStatusTool />} />
-            <Route path="/uuid" element={<UUIDTool />} />
-            <Route path="/regex" element={<RegexTool />} />
-            <Route path="/hash" element={<HashTool />} />
-            <Route path="/password" element={<PasswordTool />} />
-            <Route path="/diff" element={<DiffTool />} />
-          </Routes>
-        </Suspense>
-        <Toaster
-          position="bottom-right"
-          toastOptions={{
-            style: {
-              background: 'var(--surface)',
-              color: 'var(--text)',
-              border: '1px solid var(--border)',
-              borderRadius: '12px',
-              fontSize: '14px',
-            },
-            success: { iconTheme: { primary: '#22c55e', secondary: '#fff' } },
-          }}
-        />
-      </div>
-    </BrowserRouter>
-  );
+  return <RouterProvider router={router} />;
 }

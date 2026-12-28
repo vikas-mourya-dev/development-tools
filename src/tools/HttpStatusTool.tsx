@@ -1,16 +1,23 @@
 import React, { useState, useMemo } from 'react';
-import { Search } from 'lucide-react';
-import { httpStatusCodes } from '../data/httpStatus';
+import { Globe, SearchX } from 'lucide-react';
+import { CopyButton } from '../components/CopyButton';
+import { ToolLayout } from '../components/ToolLayout';
+import { Input } from '../components/ui/Field';
+import { OutputPanel, Panel, StateMessage } from '../components/ui/Panel';
+import { SegmentedControl } from '../components/ui/SegmentedControl';
+import { httpStatusCodes, StatusCode } from '../data/httpStatus';
 
-const categoryColors: Record<string, string> = {
-  '1xx': 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-400',
-  '2xx': 'bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400',
-  '3xx': 'bg-yellow-100 dark:bg-yellow-900/30 text-yellow-700 dark:text-yellow-400',
-  '4xx': 'bg-red-100 dark:bg-red-900/30 text-red-700 dark:text-red-400',
-  '5xx': 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-400',
+type Category = StatusCode['category'];
+
+const categoryColors: Record<Category, string> = {
+  '1xx': 'bg-surface-3 text-ink',
+  '2xx': 'bg-accent-soft text-accent-text',
+  '3xx': 'bg-info-soft text-info',
+  '4xx': 'bg-warn-soft text-warn',
+  '5xx': 'bg-danger-soft text-danger',
 };
 
-const categoryLabels: Record<string, string> = {
+const categoryLabels: Record<Category, string> = {
   '1xx': 'Informational',
   '2xx': 'Success',
   '3xx': 'Redirection',
@@ -18,10 +25,12 @@ const categoryLabels: Record<string, string> = {
   '5xx': 'Server Error',
 };
 
+const FILTERS = (['All', '1xx', '2xx', '3xx', '4xx', '5xx'] as const).map(value => ({ value, label: value }));
+
 export function HttpStatusTool() {
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState<typeof httpStatusCodes[0] | null>(null);
-  const [activeCategory, setActiveCategory] = useState<string>('All');
+  const [selected, setSelected] = useState<StatusCode | null>(null);
+  const [activeCategory, setActiveCategory] = useState<'All' | Category>('All');
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
@@ -33,91 +42,54 @@ export function HttpStatusTool() {
   }, [search, activeCategory]);
 
   return (
-    <div className="tool-page max-w-5xl">
-      <div className="mb-8">
-        <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white mb-1">HTTP Status Codes</h2>
-        <p className="text-slate-500 dark:text-slate-400 text-sm">Search and explore HTTP status codes with detailed descriptions</p>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
-        <div className="lg:col-span-2 space-y-4">
-          <div className="relative">
-            <Search size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input type="text" placeholder="Search code or description..." className="input-field pl-10" value={search} onChange={e => setSearch(e.target.value)} />
-          </div>
-
-          <div className="flex flex-wrap gap-1.5">
-            {['All', '1xx', '2xx', '3xx', '4xx', '5xx'].map(cat => (
-              <button
-                key={cat}
-                onClick={() => setActiveCategory(cat)}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
-                  activeCategory === cat
-                    ? cat === 'All' ? 'bg-brand-500 text-white' : categoryColors[cat] + ' ring-2 ring-offset-1 ring-current'
-                    : cat === 'All' ? 'btn-secondary !px-3 !py-1 text-xs' : categoryColors[cat] + ' opacity-60 hover:opacity-100'
-                }`}
-              >
-                {cat === 'All' ? 'All' : cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="section-card !p-0 overflow-hidden max-h-[60vh] overflow-y-auto">
-            {filtered.length === 0 ? (
-              <div className="p-8 text-center text-slate-400 text-sm">No results found</div>
-            ) : (
-              filtered.map(sc => (
-                <button
-                  key={sc.code}
-                  onClick={() => setSelected(sc)}
-                  className={`w-full text-left px-4 py-3 border-b border-slate-100 dark:border-surface-800 last:border-0 flex items-center gap-3 hover:bg-slate-50 dark:hover:bg-surface-800 transition-colors ${selected?.code === sc.code ? 'bg-brand-50 dark:bg-brand-900/20 border-l-2 border-l-brand-500' : ''}`}
-                >
-                  <span className={`badge font-mono font-bold ${categoryColors[sc.category]}`}>{sc.code}</span>
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-slate-900 dark:text-white truncate">{sc.message}</p>
-                    <p className="text-xs text-slate-400">{categoryLabels[sc.category]}</p>
-                  </div>
-                </button>
-              ))
-            )}
-          </div>
-        </div>
-
-        <div className="lg:col-span-3">
-          {selected ? (
-            <div className="section-card space-y-5 animate-fade-in">
-              <div className="flex items-start gap-4">
-                <div className={`text-4xl font-display font-bold badge px-4 py-3 ${categoryColors[selected.category]}`}>
-                  {selected.code}
-                </div>
-                <div>
-                  <h3 className="font-display text-xl font-bold text-slate-900 dark:text-white">{selected.message}</h3>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className={`badge text-xs ${categoryColors[selected.category]}`}>{selected.category}</span>
-                    <span className="text-xs text-slate-400">{categoryLabels[selected.category]}</span>
-                  </div>
-                </div>
-              </div>
-              <div className="bg-slate-50 dark:bg-surface-800 rounded-xl p-4">
-                <p className="text-sm font-semibold text-slate-600 dark:text-slate-400 mb-2">Description</p>
-                <p className="text-slate-700 dark:text-slate-300 text-sm leading-relaxed">{selected.description}</p>
-              </div>
-              <div className="bg-slate-50 dark:bg-surface-800 rounded-xl p-4">
-                <p className="text-sm font-mono font-semibold text-slate-500">HTTP/{' '}
-                  <span className="text-brand-500">{selected.code}</span>{' '}
-                  <span className="text-slate-700 dark:text-slate-300">{selected.message}</span>
-                </p>
-              </div>
-            </div>
+    <ToolLayout id="http-status">
+      <div className="tool-grid">
+        <Panel title="Status codes" actions={<span className="text-sm text-muted pr-2" role="status">{filtered.length} shown</span>}>
+          <Input label="Search" hideLabel type="search" placeholder="Search by code or name" value={search} onChange={e => setSearch(e.target.value)} />
+          <SegmentedControl label="Filter by class" options={FILTERS} value={activeCategory} onChange={setActiveCategory} />
+          {filtered.length === 0 ? (
+            <StateMessage icon={SearchX} title="No status code matches">Try a number such as 404, or a word such as “timeout”.</StateMessage>
           ) : (
-            <div className="section-card flex flex-col items-center justify-center min-h-[300px] text-slate-400 dark:text-slate-500">
-              <p className="text-4xl mb-3">🌐</p>
-              <p className="font-medium">Select a status code</p>
-              <p className="text-sm mt-1">Click any code from the list to see details</p>
+            <ul className="-mx-2 h-[40vh] lg:h-[28rem] overflow-y-auto">
+              {filtered.map(sc => (
+                <li key={sc.code}>
+                  <button
+                    type="button"
+                    aria-pressed={selected?.code === sc.code}
+                    onClick={() => setSelected(sc)}
+                    className={`w-full text-left px-2 py-2 rounded-md flex items-center gap-3 transition-colors -outline-offset-2 ${selected?.code === sc.code ? 'bg-surface-3' : 'hover:bg-surface-2'}`}
+                  >
+                    <span className={`badge ${categoryColors[sc.category]}`}>{sc.code}</span>
+                    <span className="min-w-0 truncate">{sc.message}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+
+        <OutputPanel
+          title="Details"
+          // On phones the details sit above the list, where a tap can reveal them.
+          className={selected ? 'order-first md:order-none' : ''}
+          actions={selected && <CopyButton text={`${selected.code} ${selected.message}`} label="status" />}
+          empty={!selected && { icon: Globe, title: 'Select a status code', text: 'Its meaning and status line appear here.' }}
+        >
+          {selected && (
+            <div aria-live="polite" className="space-y-5">
+              <div className="flex flex-wrap items-center gap-4">
+                <span className={`font-mono text-4xl font-bold rounded-md px-4 py-3 ${categoryColors[selected.category]}`}>{selected.code}</span>
+                <div>
+                  <h3 className="text-xl font-semibold">{selected.message}</h3>
+                  <p className="text-muted">{selected.category} {categoryLabels[selected.category]}</p>
+                </div>
+              </div>
+              <p className="leading-relaxed max-w-prose">{selected.description}</p>
+              <pre className="output-text">HTTP/ {selected.code} {selected.message}</pre>
             </div>
           )}
-        </div>
+        </OutputPanel>
       </div>
-    </div>
+    </ToolLayout>
   );
 }

@@ -1,9 +1,19 @@
+import type { LucideIcon } from 'lucide-react';
+
+export type ToolId =
+  | 'qrcode' | 'barcode' | 'base64' | 'http-status' | 'uuid'
+  | 'regex' | 'hash' | 'password' | 'diff' | 'percentage';
+
 export interface Tool {
-  id: string;
+  id: ToolId;
   name: string;
+  shortName: string;
   description: string;
-  icon: string;
+  /** Extra search terms that do not appear in the name or description. */
+  keywords: string;
+  icon: LucideIcon;
   category: string;
   path: string;
-  color: string;
+  /** Larger tile on the home page when nothing is filtered. */
+  size?: 'big' | 'wide' | 'full';
 }

@@ -1,22 +1,23 @@
-import { useState, useEffect } from 'react';
+import { useLayoutEffect, useState } from 'react';
+import { withViewTransition } from '../utils/viewTransition';
 
+/** The first theme is applied by the inline script in public/index.html. */
 export function useDarkMode() {
-  const [isDark, setIsDark] = useState(() => {
-    const stored = localStorage.getItem('theme');
-    if (stored) return stored === 'dark';
-    return window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
+  const [isDark, setIsDark] = useState(() => document.documentElement.classList.contains('dark'));
 
-  useEffect(() => {
-    const root = document.documentElement;
-    if (isDark) {
-      root.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      root.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
-    }
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('dark', isDark);
   }, [isDark]);
 
-  return { isDark, toggle: () => setIsDark(d => !d) };
+  const toggle = () => {
+    const next = !isDark;
+    try {
+      localStorage.setItem('theme', next ? 'dark' : 'light');
+    } catch {
+      // Storage can be blocked; the theme still changes for this visit.
+    }
+    withViewTransition(() => setIsDark(next));
+  };
+
+  return { isDark, toggle };
 }

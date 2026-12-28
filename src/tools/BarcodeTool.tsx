@@ -1,16 +1,21 @@
 import React, { useState, useEffect, useRef } from 'react';
 import JsBarcode from 'jsbarcode';
-import { Download } from 'lucide-react';
-import { CopyButton } from '../components/CopyButton';
+import { Barcode, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { CopyButton } from '../components/CopyButton';
+import { ToolLayout } from '../components/ToolLayout';
+import { Button } from '../components/ui/Button';
+import { Input } from '../components/ui/Field';
+import { OutputPanel, Panel } from '../components/ui/Panel';
 
 export function BarcodeTool() {
   const [text, setText] = useState('1234567890');
   const [error, setError] = useState('');
   const svgRef = useRef<SVGSVGElement>(null);
+  const isEmpty = !text.trim();
 
   useEffect(() => {
-    if (!text.trim() || !svgRef.current) return;
+    if (isEmpty || !svgRef.current) { setError(''); return; }
     try {
       JsBarcode(svgRef.current, text, {
         format: 'CODE128',
@@ -21,13 +26,14 @@ export function BarcodeTool() {
         fontSize: 14,
         margin: 16,
         background: 'transparent',
-        lineColor: document.documentElement.classList.contains('dark') ? '#f1f5f9' : '#0f172a',
+        // Dark bars in both themes: scanners and the white PNG need them.
+        lineColor: '#0f172a',
       });
       setError('');
     } catch (e: any) {
-      setError(e.message || 'Invalid barcode input');
+      setError(e.message || 'CODE128 only supports standard keyboard characters. Remove accents, emoji or other symbols.');
     }
-  }, [text]);
+  }, [text, isEmpty]);
 
   const download = () => {
     if (!svgRef.current) return;
@@ -47,53 +53,37 @@ export function BarcodeTool() {
       a.href = canvas.toDataURL('image/png');
       a.download = 'barcode.png';
       a.click();
-      toast.success('Barcode downloaded!');
+      toast.success('Barcode downloaded');
     };
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(source);
   };
 
   return (
-    <div className="tool-page">
-      <div className="mb-8">
-        <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white mb-1">Barcode Generator</h2>
-        <p className="text-slate-500 dark:text-slate-400 text-sm">Generate CODE128 barcodes from any text</p>
-      </div>
-
-      <div className="space-y-5">
-        <div className="section-card">
-          <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Barcode Content</label>
-          <input
-            type="text"
-            className="input-field"
-            placeholder="Enter text or numbers..."
+    <ToolLayout id="barcode">
+      <div className="tool-grid">
+        <Panel title="Content" actions={<CopyButton text={text} label="text" />}>
+          <Input
+            label="Text or numbers"
+            placeholder="1234567890"
             value={text}
+            error={error}
+            hint="Letters, numbers and standard keyboard symbols"
             onChange={e => setText(e.target.value)}
           />
-          {error && <p className="mt-2 text-sm text-red-500">{error}</p>}
-        </div>
+        </Panel>
 
-        <div className="section-card flex flex-col items-center justify-center min-h-[200px]">
-          {!error && text ? (
-            <svg ref={svgRef} className="max-w-full" />
-          ) : error ? (
-            <div className="text-center text-red-400">
-              <p className="text-3xl mb-2">⚠️</p>
-              <p className="text-sm">{error}</p>
+        <OutputPanel
+          title="Barcode"
+          actions={<Button variant="primary" size="sm" onClick={download} disabled={!!error || isEmpty}><Download size={16} aria-hidden /> Download PNG</Button>}
+          empty={(isEmpty || !!error) && { icon: Barcode, title: error ? 'No barcode to show' : 'Enter text to make a barcode' }}
+        >
+          <div className="flex-1 grid place-items-center min-h-[12rem]">
+            <div className="max-w-full overflow-x-auto rounded-md bg-white">
+              <svg ref={svgRef} role="img" aria-label={`Barcode for ${text}`} />
             </div>
-          ) : (
-            <div className="text-center text-slate-300 dark:text-slate-600">
-              <p className="text-sm">Enter text above to generate barcode</p>
-            </div>
-          )}
-        </div>
-
-        <div className="flex gap-3">
-          <CopyButton text={text} label="Text" variant="secondary" className="flex-1 justify-center" />
-          <button onClick={download} disabled={!!error || !text} className="btn-primary flex items-center gap-2 flex-1 justify-center">
-            <Download size={14} /> Download PNG
-          </button>
-        </div>
+          </div>
+        </OutputPanel>
       </div>
-    </div>
+    </ToolLayout>
   );
 }

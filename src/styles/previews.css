@@ -1,0 +1,80 @@
+/*
+ * Tile previews. Default styles are the finished state; the animations only
+ * describe where each part starts, and run while the tile is hovered or focused.
+ */
+.pv-mono { font-family: "JetBrains Mono Variable", monospace; font-size: 0.8125rem; line-height: 1.6; white-space: nowrap; }
+.pv-type, .pv-hash { color: var(--accent-text); }
+.pv-type span, .pv-hash span { display: inline-block; }
+.pv-hash span + span { margin-left: 0.5ch; }
+
+.pv-qr { width: 5.5rem; max-width: 100%; }
+[data-shape='big'] .pv-qr { width: 11rem; }
+.pv-qr__plate { fill: #ffffff; }
+.pv-qr path { fill: #101613; }
+
+.pv-barcode { display: flex; align-items: stretch; gap: 2px; height: 2.25rem; }
+.pv-barcode span { background: var(--text); transform-origin: top; }
+
+.pv-http { display: flex; gap: var(--space-2); }
+.pv-http span { padding: 0.125rem 0.4rem; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--muted); }
+.pv-http span:first-child { color: var(--accent-text); background: var(--accent-soft); }
+
+.pv-uuid { display: flex; }
+.pv-uuid > span { display: block; height: 1.6em; overflow: hidden; }
+.pv-uuid i { display: block; font-style: normal; }
+.pv-uuid b { display: block; font-weight: 400; }
+
+.pv-regex { white-space: normal; max-width: 25rem; }
+.pv-regex p { line-height: 2; }
+.pv-regex__pattern { display: none; color: var(--muted); margin-bottom: var(--space-3); }
+.pv-regex__pattern em { font-style: normal; color: var(--text); }
+.pv-regex mark { position: relative; z-index: 0; background: none; color: var(--accent-text); white-space: nowrap; }
+.pv-regex mark::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: -2px -3px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  transform-origin: left;
+}
+[data-shape='big'] .pv-regex { font-size: 1rem; }
+[data-shape='big'] .pv-regex__pattern { display: block; }
+[data-shape='small'] .pv-regex { font-size: 0.75rem; }
+[data-shape='small'] .pv-regex p { line-height: 1.6; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+
+.pv-password__bars { display: flex; gap: 3px; margin-top: var(--space-2); }
+.pv-password__bars span { width: 1rem; height: 4px; border-radius: 2px; background: var(--accent); transform-origin: left; }
+
+.pv-diff { width: 100%; max-width: 17rem; border: 1px solid var(--border); border-radius: var(--radius-md); padding: var(--space-2) 0; overflow: hidden; }
+.pv-diff div { padding: 0 var(--space-3); }
+.pv-diff [data-type='removed'] { background: var(--danger-soft); color: var(--danger); }
+.pv-diff [data-type='added'] { background: var(--accent-soft); color: var(--accent-text); }
+
+.pv-percent { width: 100%; max-width: 17rem; }
+.pv-percent b { display: inline-block; color: var(--accent-text); font-size: 1.5em; line-height: 1.3; }
+.pv-percent__track { height: 6px; margin-top: var(--space-2); border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.pv-percent__track span { display: block; width: 15%; height: 100%; background: var(--accent); transform-origin: left; }
+
+/* Motion */
+@keyframes pv-in { from { opacity: 0; } }
+@keyframes pv-pop { from { opacity: 0; transform: translateY(0.4em); } }
+@keyframes pv-grow-x { from { transform: scaleX(0); } }
+@keyframes pv-grow-y { from { transform: scaleY(0); } }
+@keyframes pv-slide { from { opacity: 0; transform: translateX(-12px); } }
+@keyframes pv-spin { from { transform: translateY(-80%); } }
+@keyframes pv-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .tile:is(:hover, :focus-within) .pv-qr path { animation: pv-in 260ms var(--ease-out) calc(var(--d) * 70ms) backwards; }
+  .tile:is(:hover, :focus-within) .pv-barcode span { animation: pv-grow-y 260ms var(--ease-out) calc(var(--d) * 18ms) backwards; }
+  .tile:is(:hover, :focus-within) .pv-type span { animation: pv-pop 180ms var(--ease-out) calc(var(--d) * 40ms) backwards; }
+  .tile:is(:hover, :focus-within) .pv-http span { animation: pv-blink 320ms var(--ease-in-out) calc(var(--d) * 160ms); }
+  .tile:is(:hover, :focus-within) .pv-uuid i { animation: pv-spin 700ms var(--ease-out) calc(var(--d) * 45ms) backwards; }
+  .tile:is(:hover, :focus-within) .pv-regex mark::before { animation: pv-grow-x 300ms var(--ease-out) calc(var(--d) * 200ms + 80ms) backwards; }
+  .tile:is(:hover, :focus-within) .pv-hash span { animation: pv-pop 240ms var(--ease-out) calc(var(--d) * 110ms) backwards; }
+  .tile:is(:hover, :focus-within) .pv-password__bars span { animation: pv-grow-x 200ms var(--ease-out) calc(var(--d) * 80ms) backwards; }
+  .tile:is(:hover, :focus-within) .pv-diff [data-type] { animation: pv-slide 260ms var(--ease-out) calc(var(--d) * 140ms) backwards; }
+  .tile:is(:hover, :focus-within) .pv-percent__track span { animation: pv-grow-x 420ms var(--ease-out) backwards; }
+  .tile:is(:hover, :focus-within) .pv-percent b { animation: pv-pop 240ms var(--ease-out) 260ms backwards; }
+}

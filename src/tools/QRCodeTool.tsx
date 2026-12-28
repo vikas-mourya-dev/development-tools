@@ -1,24 +1,43 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import QRCode from 'qrcode';
-import { Download, RefreshCw } from 'lucide-react';
-import { CopyButton } from '../components/CopyButton';
+import { Download, QrCode } from 'lucide-react';
 import toast from 'react-hot-toast';
+import { CopyButton } from '../components/CopyButton';
+import { ToolLayout } from '../components/ToolLayout';
+import { Button } from '../components/ui/Button';
+import { Select, Slider, Textarea } from '../components/ui/Field';
+import { OutputPanel, Panel } from '../components/ui/Panel';
+
+type ErrorLevel = 'L' | 'M' | 'Q' | 'H';
+const ERROR_LEVELS: { value: ErrorLevel; label: string }[] = [
+  { value: 'L', label: 'L: recovers 7% damage' },
+  { value: 'M', label: 'M: recovers 15% damage' },
+  { value: 'Q', label: 'Q: recovers 25% damage' },
+  { value: 'H', label: 'H: recovers 30% damage' },
+];
 
 export function QRCodeTool() {
   const [text, setText] = useState('https://example.com');
   const [qrDataUrl, setQrDataUrl] = useState('');
+  const [error, setError] = useState('');
   const [size, setSize] = useState(256);
-  const [errorLevel, setErrorLevel] = useState<'L' | 'M' | 'Q' | 'H'>('M');
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [errorLevel, setErrorLevel] = useState<ErrorLevel>('M');
 
   useEffect(() => {
+    setError('');
     if (!text.trim()) { setQrDataUrl(''); return; }
+    let isCurrent = true;
     QRCode.toDataURL(text, {
       width: size,
       margin: 2,
       errorCorrectionLevel: errorLevel,
       color: { dark: '#0f172a', light: '#ffffff' },
-    }).then(setQrDataUrl).catch(() => setQrDataUrl(''));
+    }).then(url => { if (isCurrent) setQrDataUrl(url); }).catch(() => {
+      if (!isCurrent) return;
+      setQrDataUrl('');
+      setError('This text is too long for a QR code. Shorten it or pick a lower error correction level.');
+    });
+    return () => { isCurrent = false; };
   }, [text, size, errorLevel]);
 
   const download = () => {
@@ -27,76 +46,41 @@ export function QRCodeTool() {
     a.href = qrDataUrl;
     a.download = 'qrcode.png';
     a.click();
-    toast.success('QR code downloaded!');
+    toast.success('QR code downloaded');
   };
 
   return (
-    <div className="tool-page">
-      <div className="mb-8">
-        <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white mb-1">QR Code Generator</h2>
-        <p className="text-slate-500 dark:text-slate-400 text-sm">Generate QR codes from any text or URL</p>
-      </div>
+    <ToolLayout id="qrcode">
+      <div className="tool-grid">
+        <Panel title="Content" actions={<CopyButton text={text} label="text" />}>
+          <Textarea
+            label="Text or URL"
+            placeholder="https://example.com"
+            value={text}
+            error={error}
+            onChange={e => setText(e.target.value)}
+          />
+          <Slider label="Size" valueText={`${size}px`} min={128} max={512} step={32} value={size} onChange={e => setSize(+e.target.value)} />
+          <Select
+            label="Error correction"
+            hint="Higher levels still scan when part of the code is covered, but make it denser."
+            value={errorLevel}
+            onChange={e => setErrorLevel(e.target.value as ErrorLevel)}
+          >
+            {ERROR_LEVELS.map(l => <option key={l.value} value={l.value}>{l.label}</option>)}
+          </Select>
+        </Panel>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Controls */}
-        <div className="space-y-5">
-          <div className="section-card space-y-4">
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Text or URL</label>
-              <textarea
-                className="textarea-field h-32"
-                placeholder="Enter text or URL..."
-                value={text}
-                onChange={e => setText(e.target.value)}
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Size: {size}px</label>
-              <input
-                type="range" min={128} max={512} step={32}
-                value={size} onChange={e => setSize(+e.target.value)}
-                className="w-full accent-brand-500"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300 mb-2">Error Correction</label>
-              <div className="grid grid-cols-4 gap-2">
-                {(['L', 'M', 'Q', 'H'] as const).map(level => (
-                  <button
-                    key={level}
-                    onClick={() => setErrorLevel(level)}
-                    className={`py-2 rounded-xl text-sm font-semibold transition-all ${errorLevel === level ? 'bg-brand-500 text-white' : 'btn-secondary'}`}
-                  >
-                    {level}
-                  </button>
-                ))}
-              </div>
-            </div>
+        <OutputPanel
+          title="QR code"
+          actions={<Button variant="primary" size="sm" onClick={download} disabled={!qrDataUrl}><Download size={16} aria-hidden /> Download PNG</Button>}
+          empty={!qrDataUrl && { icon: QrCode, title: error ? 'No code to show' : 'Enter text to make a QR code' }}
+        >
+          <div className="flex-1 grid place-items-center min-h-[20rem]">
+            {qrDataUrl && <img src={qrDataUrl} alt={`QR code for ${text}`} className="rounded-md max-w-full" style={{ width: Math.min(size, 360) }} />}
           </div>
-
-          <div className="flex gap-3">
-            <CopyButton text={text} label="Text" variant="secondary" className="flex-1 justify-center" />
-            <button onClick={download} disabled={!qrDataUrl} className="btn-primary flex items-center gap-2 flex-1 justify-center">
-              <Download size={14} /> Download PNG
-            </button>
-          </div>
-        </div>
-
-        {/* Preview */}
-        <div className="section-card flex flex-col items-center justify-center min-h-[320px]">
-          {qrDataUrl ? (
-            <>
-              <img src={qrDataUrl} alt="QR Code" className="rounded-2xl shadow-xl max-w-full" style={{ width: Math.min(size, 280) }} />
-              <p className="text-xs text-slate-400 dark:text-slate-500 mt-4 text-center max-w-[200px] truncate">{text}</p>
-            </>
-          ) : (
-            <div className="text-center text-slate-300 dark:text-slate-600">
-              <div className="text-6xl mb-3">⬛</div>
-              <p className="text-sm">Enter text to generate QR</p>
-            </div>
-          )}
-        </div>
+        </OutputPanel>
       </div>
-    </div>
+    </ToolLayout>
   );
 }

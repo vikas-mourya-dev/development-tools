@@ -1,0 +1,85 @@
+/* Design tokens. Tailwind maps to these in tailwind.config.js. */
+:root {
+  color-scheme: light;
+
+  --bg: #f5f8f6;
+  --surface: #ffffff;
+  --surface-2: #edf2ee;
+  --surface-3: #e0e7e2;
+  --border: #d5ded8;
+  --border-strong: #7d8c83;
+  --text: #101613;
+  --muted: #526058;
+
+  /* Green is the only brand accent. Text on the fill is dark to pass AA. */
+  --accent: #22c55e;
+  --accent-hover: #35d671;
+  --accent-ink: #04210f;
+  --accent-text: #11703a;
+  --accent-soft: #daf4e3;
+
+  /* Status colors carry meaning only, never decoration. */
+  --danger: #b3261b;
+  --danger-soft: #fce7e5;
+  --warn: #855600;
+  --warn-soft: #faeed0;
+  --info: #1c5c9e;
+  --info-soft: #e1edfa;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(16, 22, 19, 0.06);
+  --shadow-md: 0 10px 24px -12px rgba(16, 22, 19, 0.22);
+  --shadow-lg: 0 28px 64px -20px rgba(16, 22, 19, 0.38);
+
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.6, 0, 0.2, 1);
+
+  --container: 75rem;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --bg: #0a0c0b;
+  --surface: #121514;
+  --surface-2: #1a1e1c;
+  --surface-3: #252b28;
+  --border: #29302c;
+  --border-strong: #6a756f;
+  --text: #edf2ef;
+  --muted: #9ba7a0;
+
+  --accent: #2fd56b;
+  --accent-hover: #4be083;
+  --accent-text: #4ade80;
+  --accent-soft: #11291a;
+
+  --danger: #ff8d80;
+  --danger-soft: #331715;
+  --warn: #f0ba4c;
+  --warn-soft: #2d230d;
+  --info: #82bbf6;
+  --info-soft: #12243a;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 28px -12px rgba(0, 0, 0, 0.8);
+  --shadow-lg: 0 28px 72px -16px rgba(0, 0, 0, 0.9);
+}
