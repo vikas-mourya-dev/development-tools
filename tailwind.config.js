@@ -1,42 +1,48 @@
 /** @type {import('tailwindcss').Config} */
+const space = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16];
+
 module.exports = {
   content: ["./src/**/*.{js,jsx,ts,tsx}"],
   darkMode: 'class',
   theme: {
     extend: {
       fontFamily: {
-        'mono': ['JetBrains Mono', 'Fira Code', 'monospace'],
-        'sans': ['Outfit', 'system-ui', 'sans-serif'],
-        'display': ['Syne', 'sans-serif'],
+        'mono': ['"JetBrains Mono Variable"', 'ui-monospace', 'Consolas', 'monospace'],
+        'sans': ['"Outfit Variable"', 'system-ui', 'sans-serif'],
+        'display': ['"Syne Variable"', '"Outfit Variable"', 'sans-serif'],
       },
+      // Every value comes from src/styles/tokens.css
       colors: {
-        brand: {
-          50: '#f0fdf4',
-          100: '#dcfce7',
-          400: '#4ade80',
-          500: '#22c55e',
-          600: '#16a34a',
-          900: '#14532d',
+        bg: 'var(--bg)',
+        surface: { DEFAULT: 'var(--surface)', 2: 'var(--surface-2)', 3: 'var(--surface-3)' },
+        line: { DEFAULT: 'var(--border)', strong: 'var(--border-strong)' },
+        ink: 'var(--text)',
+        muted: 'var(--muted)',
+        accent: {
+          DEFAULT: 'var(--accent)',
+          ink: 'var(--accent-ink)',
+          text: 'var(--accent-text)',
+          soft: 'var(--accent-soft)',
         },
-        surface: {
-          50: '#f8fafc',
-          100: '#f1f5f9',
-          200: '#e2e8f0',
-          700: '#334155',
-          800: '#1e293b',
-          900: '#0f172a',
-          950: '#020617',
-        }
+        danger: { DEFAULT: 'var(--danger)', soft: 'var(--danger-soft)' },
+        warn: { DEFAULT: 'var(--warn)', soft: 'var(--warn-soft)' },
+        info: { DEFAULT: 'var(--info)', soft: 'var(--info-soft)' },
       },
-      animation: {
-        'fade-in': 'fadeIn 0.3s ease-out',
-        'slide-up': 'slideUp 0.4s ease-out',
-        'pulse-slow': 'pulse 3s ease-in-out infinite',
+      spacing: Object.fromEntries(space.map(n => [n, `var(--space-${n})`])),
+      maxWidth: { container: 'var(--container)' },
+      borderRadius: {
+        sm: 'var(--radius-sm)',
+        md: 'var(--radius-md)',
+        lg: 'var(--radius-lg)',
+        full: 'var(--radius-full)',
       },
-      keyframes: {
-        fadeIn: { from: { opacity: '0' }, to: { opacity: '1' } },
-        slideUp: { from: { opacity: '0', transform: 'translateY(16px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
-      }
+      boxShadow: { sm: 'var(--shadow-sm)', md: 'var(--shadow-md)', lg: 'var(--shadow-lg)' },
+      transitionDuration: {
+        DEFAULT: 'var(--duration-base)',
+        fast: 'var(--duration-fast)',
+        slow: 'var(--duration-slow)',
+      },
+      transitionTimingFunction: { DEFAULT: 'var(--ease-out)' },
     },
   },
   plugins: [],

@@ -1,12 +1,24 @@
 import React, { useState } from 'react';
-import { ArrowDownUp } from 'lucide-react';
+import { ArrowDownUp, Binary } from 'lucide-react';
 import { CopyButton } from '../components/CopyButton';
+import { ToolLayout } from '../components/ToolLayout';
+import { Button } from '../components/ui/Button';
+import { Textarea } from '../components/ui/Field';
+import { OutputPanel, Panel } from '../components/ui/Panel';
+import { SegmentedControl } from '../components/ui/SegmentedControl';
+
+type Mode = 'encode' | 'decode';
+const MODES: { value: Mode; label: string }[] = [
+  { value: 'encode', label: 'Encode' },
+  { value: 'decode', label: 'Decode' },
+];
 
 export function Base64Tool() {
   const [input, setInput] = useState('');
   const [output, setOutput] = useState('');
-  const [mode, setMode] = useState<'encode' | 'decode'>('encode');
+  const [mode, setMode] = useState<Mode>('encode');
   const [error, setError] = useState('');
+  const isEncode = mode === 'encode';
 
   const process = () => {
     setError('');
@@ -32,68 +44,46 @@ export function Base64Tool() {
   const clear = () => { setInput(''); setOutput(''); setError(''); };
 
   return (
-    <div className="tool-page">
-      <div className="mb-8">
-        <h2 className="font-display text-2xl font-bold text-slate-900 dark:text-white mb-1">Base64 Encoder / Decoder</h2>
-        <p className="text-slate-500 dark:text-slate-400 text-sm">Encode text to Base64 or decode Base64 to plain text</p>
+    <ToolLayout id="base64">
+      <div className="mb-4">
+        <SegmentedControl
+          label="Mode"
+          options={MODES}
+          value={mode}
+          onChange={m => { setMode(m); setOutput(''); setError(''); }}
+        />
       </div>
-
-      <div className="space-y-5">
-        {/* Mode Toggle */}
-        <div className="flex gap-2 p-1 bg-slate-100 dark:bg-surface-800 rounded-xl w-fit">
-          {(['encode', 'decode'] as const).map(m => (
-            <button
-              key={m}
-              onClick={() => { setMode(m); setOutput(''); setError(''); }}
-              className={`px-5 py-2 rounded-lg text-sm font-semibold capitalize transition-all ${mode === m ? 'bg-white dark:bg-surface-900 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700'}`}
-            >
-              {m}
-            </button>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          <div className="section-card space-y-3">
-            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
-              {mode === 'encode' ? 'Plain Text' : 'Base64 String'}
-            </label>
-            <textarea
-              className="textarea-field h-48"
-              placeholder={mode === 'encode' ? 'Enter text to encode...' : 'Enter Base64 string to decode...'}
-              value={input}
-              onChange={e => { setInput(e.target.value); setOutput(''); setError(''); }}
-            />
-            <div className="flex gap-2">
-              <button onClick={clear} className="btn-secondary text-xs">Clear</button>
-            </div>
+      <div className="tool-grid">
+        <Panel
+          title={isEncode ? 'Plain text' : 'Base64 string'}
+          actions={<Button variant="ghost" size="sm" onClick={clear} disabled={!input}>Clear</Button>}
+        >
+          <Textarea
+            hideLabel
+            label={isEncode ? 'Plain text' : 'Base64 string'}
+            className="h-56"
+            placeholder={isEncode ? 'Enter text to encode' : 'Enter a Base64 string to decode'}
+            value={input}
+            error={error}
+            onChange={e => { setInput(e.target.value); setOutput(''); setError(''); }}
+          />
+          <div className="flex flex-wrap gap-3">
+            <Button variant="primary" onClick={process} disabled={!input.trim()}>{isEncode ? 'Encode' : 'Decode'}</Button>
+            <Button onClick={swap} disabled={!output}><ArrowDownUp size={16} aria-hidden /> Swap</Button>
           </div>
+        </Panel>
 
-          <div className="section-card space-y-3">
-            <label className="block text-sm font-semibold text-slate-700 dark:text-slate-300">
-              {mode === 'encode' ? 'Base64 Output' : 'Decoded Text'}
-            </label>
-            <textarea
-              readOnly
-              className="textarea-field h-48 bg-slate-100 dark:bg-surface-950 text-slate-600 dark:text-slate-300"
-              placeholder="Output will appear here..."
-              value={output}
-            />
-            {error && <p className="text-xs text-red-500">{error}</p>}
-            <div className="flex gap-2">
-              <CopyButton text={output} variant="secondary" className="text-xs" />
-            </div>
-          </div>
-        </div>
-
-        <div className="flex gap-3 justify-center">
-          <button onClick={process} disabled={!input.trim()} className="btn-primary px-8">
-            {mode === 'encode' ? 'Encode' : 'Decode'}
-          </button>
-          <button onClick={swap} disabled={!output} className="btn-secondary flex items-center gap-2">
-            <ArrowDownUp size={14} /> Swap
-          </button>
-        </div>
+        <OutputPanel
+          title={isEncode ? 'Base64 output' : 'Decoded text'}
+          actions={<CopyButton text={output} />}
+          empty={!output && {
+            icon: Binary,
+            title: error ? 'Nothing decoded' : `Your ${isEncode ? 'Base64' : 'decoded text'} appears here`,
+          }}
+        >
+          <pre className="output-text">{output}</pre>
+        </OutputPanel>
       </div>
-    </div>
+    </ToolLayout>
   );
 }
