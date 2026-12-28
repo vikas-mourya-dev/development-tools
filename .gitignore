@@ -1,0 +1,13 @@
+# Dependencies
+/node_modules
+
+# Build and test output
+/build
+/coverage
+
+# Local settings
+.env*.local
+.vercel
+
+# Logs
+npm-debug.log*
